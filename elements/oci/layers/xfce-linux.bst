@@ -9,4 +9,3 @@ config:
   exclude:
     - debug
     - extra
-    - static-blocklist

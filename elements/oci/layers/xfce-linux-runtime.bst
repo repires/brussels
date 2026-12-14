@@ -8,4 +8,3 @@ config:
   exclude:
     - devel
     - debug
-    - static-blocklist
