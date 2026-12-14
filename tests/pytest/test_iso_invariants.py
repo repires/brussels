@@ -273,6 +273,19 @@ def test_session_smoke_marker_and_gate():
     assert 'grep -q "XFCE_LINUX_SESSION_READY" /tmp/serial.log ||' in workflow
 
 
+def test_iso_boot_gate_qemu_has_gpu_for_xfwl4():
+    """xfwl4 is a DRM/KMS compositor (--backend=tty). QEMU with
+    -display none and no VGA device gives the guest no /dev/dri, so
+    xfwl4 exits at start, xfce4-session never spawns, and the session
+    gate times out (run 49080444774, #350). The boot gate must attach
+    virtio-vga, as scripts/capture-screenshots.py does for e2e."""
+    workflow = (REPO / ".github" / "workflows" / "build-iso.yml").read_text()
+    launch = workflow[workflow.index("sudo qemu-system-x86_64"):]
+    launch = launch[: launch.index("-daemonize")]
+    assert "-vga none -device virtio-vga" in launch
+    assert "-display none" in launch
+
+
 def test_live_session_name_comes_from_the_payload_image():
     """The live ISO must not name a GDM session the payload image lacks.
 
